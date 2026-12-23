@@ -13,6 +13,8 @@ You can use it two ways:
 
 ## Install
 
+### 1. The node
+
 **With Git:** open a terminal in `ComfyUI/custom_nodes` and run:
 
 ```
@@ -21,9 +23,24 @@ git clone https://github.com/OsamaAtiq12/ComfyUI-H3-Face-Editor
 
 **Without Git:** press the green **Code** button on this page, choose **Download ZIP**, and unzip it into `ComfyUI/custom_nodes`.
 
-Restart ComfyUI. That's all. There is nothing else to install for the editor.
+There is nothing else to install for the editor.
 
-To render the video you also need an up to date ComfyUI with MiniMax H3: an H3 model that can use reference pictures and videos (*ref2va* in its name), its text encoder, its video VAE and its audio VAE. They are at [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).
+### 2. The H3 models
+
+You need four files, about 43 GB in total. Already have MiniMax H3 working with reference videos? Then skip this step.
+
+| File | Put it in |
+|---|---|
+| **H3 model** (21 GB), the one from my video: [minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors](https://huggingface.co/smhfacct/Minimax-H3-fl2va-ref2va-hybrid-models/blob/main/minimax_h3_hybrid_fl2va_ref2va_b25-49-int8.safetensors) | `ComfyUI/models/diffusion_models` |
+| **Text encoder** (15.7 GB): [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) | `ComfyUI/models/text_encoders` |
+| **Video VAE** (5.2 GB): [minimax_h3_video_vae_fp16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/vae/minimax_h3_video_vae_fp16.safetensors) | `ComfyUI/models/vae` |
+| **Audio VAE** (0.6 GB): [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/vae/minimax_h3_audio_vae_fp32.safetensors) | `ComfyUI/models/vae` |
+
+Other H3 models are fine to try, as long as the name has *ref2va* in it. The official one of the same size is [minimax_h3_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors). All my clips were made with the first one.
+
+### 3. Update and restart
+
+Update ComfyUI to the newest version (I used 0.37.0), then restart it. An old version doesn't know the H3 nodes.
 
 ## Try the example first
 
@@ -31,7 +48,7 @@ It takes no work at all, and it shows you that everything is installed.
 
 1. Drag `example_workflows/H3 Face Editor.json` onto ComfyUI.
 2. In **Your character**, load `examples/woman.jpg` from this folder.
-3. In step 3, pick your own H3 model files.
+3. In step 3 of the workflow, pick the four H3 files you downloaded.
 4. Press **Run**. The example face is already inside the node.
 
 ## Make your own
