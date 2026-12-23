@@ -1,0 +1,26 @@
+H3 Face Editor
+Copyright 2026 Corvo Labs. Licensed under the Apache License 2.0 (see LICENSE).
+
+This project contains or adapts the work of others:
+
+1. Google GNM Head v4 (https://github.com/google/GNM), Apache License 2.0
+   The head shape, its movement data and the teeth, eyes and tongue come from GNM. We reduced
+   the data to one file for the browser (editor/data.js) and changed the format.
+   Its tongue animation meshes are adapted from work by Salvador Medina, MIT License,
+   Copyright (c) 2022 Salvador Medina.
+
+2. ComfyUI-MFM by Alissonerdx (https://github.com/alisson-anjos/ComfyUI-MFM), Apache License 2.0
+   The named face controls and the rules for the drag points are adapted from ComfyUI-MFM.
+   We added one-sided controls, a different tongue, and rewrote the code in JavaScript.
+
+3. LibriSpeech ASR corpus, dev-clean (https://www.openslr.org/12), by Vassil Panayotov, Guoguo Chen,
+   Daniel Povey and Sanjeev Khudanpur, licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/). We trained the lip sync recogniser
+   (editor/lipnet.js) on it. No recordings from it are included.
+
+4. Fonts: Inter and JetBrains Mono, SIL Open Font License 1.1.
+
+The full licence texts are in the licenses folder.
+
+MiniMax H3, the Face Motion LoRA and all other models are not part of this project. They have
+their own licences.

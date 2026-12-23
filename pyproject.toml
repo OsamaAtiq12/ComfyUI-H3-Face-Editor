@@ -1,0 +1,13 @@
+[project]
+name = "comfyui-h3-face-editor"
+description = "Drag a 3D face, add your voice, and make any character talk with real expressions in MiniMax H3."
+version = "1.0.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/OsamaAtiq12/ComfyUI-H3-Face-Editor"
+
+[tool.comfy]
+DisplayName = "H3 Face Editor"

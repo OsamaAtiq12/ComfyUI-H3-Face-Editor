@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H3 Face Editor</title>
+<style>
+@font-face{font-family:Inter;src:url(Inter-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Mono;src:url(JetBrainsMono-500.woff2) format("woff2")}
+:root{--bg:#0a0c0f;--panel:#12151a;--panel2:#1a1e24;--line:#2a2f36;--text:#f3eddd;--soft:#a9b0b8;--mute:#7d848d;--teal:#6fd3df;--teal2:#2b7f8b;--amber:#f2c06a;--red:#e5594f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.4 Inter,"Segoe UI",sans-serif;display:grid;grid-template:52px minmax(0,1fr) 172px/264px minmax(0,1fr) 344px;grid-template-areas:"top top top" "left stage right" "time time time";overflow:hidden;user-select:none;-webkit-user-select:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--teal2);background:#20262d}
+button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--teal);border-color:var(--teal);color:#06181b;font-weight:650}
+button.main:hover{background:#8be0ea}
+button.on{border-color:var(--teal);color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+select,input[type=text],textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+header{grid-area:top;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;font-weight:680;margin:0 14px 0 0}
+.grow{flex:1}
+aside{overflow:auto;padding:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#left{grid-area:left;border-right:1px solid var(--line)}
+#right{grid-area:right;border-left:1px solid var(--line);padding-top:0}
+h2{font-size:13px;font-weight:650;margin:0 0 10px;color:var(--text)}
+h2:not(:first-child){margin-top:20px}
+.grid{display:grid;gap:8px}
+#heads{grid-template-columns:repeat(4,1fr)}
+#faces{grid-template-columns:repeat(3,1fr)}
+.tile{position:relative;padding:0;border-radius:9px;overflow:hidden;background:#000;display:block;touch-action:none}
+.tile canvas{display:block;width:100%;aspect-ratio:1;pointer-events:none}
+.tile span{display:block;padding:5px 4px 6px;font-size:12px;background:var(--panel2);text-align:center;color:var(--soft);pointer-events:none}
+.tile.on{border-color:var(--teal)}
+.tile i{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:6px;background:rgba(10,12,15,.8);border:1px solid var(--line);font-style:normal;line-height:21px;opacity:0;font-size:16px}
+.tile:hover i,.tile:focus-visible i{opacity:1}
+.tile i:hover{background:var(--teal);color:#06181b}
+.row{display:grid;grid-template-columns:104px 1fr 40px;align-items:center;gap:8px;min-height:27px;font-size:13px;color:var(--soft)}
+.row output{font:12px Mono,monospace;text-align:right;color:var(--mute)}
+.row.set{color:var(--text)}.row.set output{color:var(--teal)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:18px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--soft);margin-top:-5px}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--teal)}
+.tabs{display:flex;gap:4px;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:3}
+.tabs button{flex:1}
+.hint{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+main{grid-area:stage;position:relative;display:flex;flex-direction:column;min-width:0;background:#050608}
+#tools{display:flex;gap:6px;padding:10px 12px;align-items:center;flex-wrap:wrap}
+#tools button{padding:5px 10px;font-size:13px}
+#wrap{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:0 12px 12px}
+#box{position:relative;outline:1px solid var(--line);touch-action:none}
+#box canvas{position:absolute;inset:0;width:100%;height:100%}
+#note{position:absolute;left:10px;bottom:10px;font-size:12.5px;background:rgba(10,12,15,.82);border:1px solid var(--line);border-radius:7px;padding:4px 9px;color:var(--soft);pointer-events:none}
+#note b{color:var(--amber);font-weight:600}
+footer{grid-area:time;border-top:1px solid var(--line);display:flex;flex-direction:column;padding:10px 14px 12px;gap:8px;min-width:0}
+#bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+#bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#bar input[type=checkbox]{accent-color:var(--teal)}
+#clock{font:13px Mono,monospace;color:var(--text);min-width:104px}
+#play{width:74px}
+#scroll{flex:1;min-height:0;overflow:auto hidden;display:flex;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#line{position:relative;flex:none;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:9px;touch-action:none;cursor:text;overflow:hidden}
+#ticks{position:absolute;inset:0 0 auto;height:20px;pointer-events:none}
+#ticks span{position:absolute;top:3px;font:11px Mono,monospace;color:var(--mute);padding-left:4px;border-left:1px solid var(--line);height:14px;line-height:12px}
+.blk{position:absolute;top:26px;bottom:8px;border-radius:7px;background:#173b42;border:1px solid var(--teal2);cursor:grab;overflow:hidden;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12.5px;white-space:nowrap;touch-action:none}
+.blk canvas{height:100%;aspect-ratio:1;margin-left:-4px;pointer-events:none}
+.blk.sel{border-color:var(--amber);background:#3a301b}
+.blk u{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize}
+.blk u:first-of-type{left:0}.blk u:last-of-type{right:0}
+#move{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--text);pointer-events:none}
+#head::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--text)}
+#ghost{position:fixed;z-index:50;pointer-events:none;width:84px;border-radius:9px;overflow:hidden;border:1px solid var(--amber);transform:translate(-50%,-50%);display:none}
+#ghost canvas{display:block;width:100%}
+#export{position:fixed;inset:0;background:rgba(3,4,6,.72);display:none;place-items:center;z-index:40}
+#export.open{display:grid}
+#card{width:min(720px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+#card h2{font-size:17px}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#card label.f{display:grid;gap:5px;font-size:12.5px;color:var(--soft)}
+textarea{width:100%;height:232px;resize:vertical;font:12.5px/1.5 Mono,monospace;margin-top:10px;user-select:text;-webkit-user-select:text}
+#prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:14px 0 4px;visibility:hidden}
+#prog div{height:100%;width:0;background:var(--teal)}
+#msg{min-height:20px;font-size:13px;color:var(--soft)}
+#msg.bad{color:var(--red)}
+body.talking{grid-template-rows:52px minmax(0,1fr) 210px}
+#lane{position:absolute;left:0;right:0;bottom:0;height:40px;border-top:1px solid var(--line);background:#0d1013;display:none}
+body.talking #lane{display:block}body.talking .blk{bottom:48px}body.talking #move{height:calc(100% - 40px)}
+#wave,#words{position:absolute;inset:0;width:100%;height:100%}
+#words{pointer-events:none}
+.wd{position:absolute;top:8px;bottom:8px;border-radius:5px;background:rgba(18,21,26,.72);border:1px solid var(--teal2);font-size:11.5px;line-height:22px;padding:0 4px;overflow:hidden;white-space:nowrap;cursor:grab;touch-action:none;pointer-events:auto}
+.wd:hover{border-color:var(--amber);color:var(--amber);z-index:2}
+#say{height:104px;margin:0;font:14px/1.5 Inter,"Segoe UI",sans-serif}
+#vname{font-size:13px;color:var(--soft);margin:-2px 0 10px;overflow-wrap:anywhere}
+#tmsg{font-size:13px;color:var(--teal);margin-top:10px;min-height:20px}#tmsg.bad{color:var(--red)}
+#name{width:100%;margin-bottom:10px}
+#sliders{margin-top:18px}
+@media (max-width:1100px){body{grid-template-columns:210px minmax(0,1fr) 290px}}
+@media (prefers-reduced-motion:no-preference){button,.blk{transition:border-color .12s,background .12s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>H3 Face Editor</h1>
+  <button id="undo" title="Ctrl+Z">Undo</button><button id="redo" title="Ctrl+Y">Redo</button>
+  <span class="grow"></span>
+  <button id="new">New</button><button id="open">Open</button><button id="save">Save project</button>
+  <button id="ex" class="main">Export</button><button id="shutup" hidden>Close</button><input type="file" id="file" accept=".json" hidden>
+</header>
+<aside id="left">
+  <h2>Pick a head</h2><div id="heads" class="grid"></div>
+  <h2>Shape it</h2><div id="shape"></div>
+  <div class="flex" style="margin-top:10px"><button id="rand">Random shape</button><button id="shape0">Reset</button></div>
+  <h2>Fit to your picture</h2><p class="hint">Lay your picture over the head, then match the size and place. It is only a guide and never shows in the video.</p><div class="flex"><button id="guide">Add my picture</button><button id="see" hidden>Hide picture</button></div><input type="file" id="gfile" accept="image/*" hidden><div id="fit" style="margin-top:8px"></div>
+</aside>
+<main>
+  <div id="tools">
+    <button id="mirror" class="on" title="Move both sides together">Mirror: on</button><button id="dots" class="on">Points: on</button>
+    <span class="grow"></span>
+    <button data-v="shot" class="on">Shot</button><button data-v="eyes">Eyes</button><button data-v="mouth">Mouth</button><button data-v="side">Side</button>
+  </div>
+  <div id="wrap"><div id="box"><canvas id="pic"></canvas><canvas id="over"></canvas><div id="note"></div></div></div>
+</main>
+<aside id="right">
+  <div class="tabs"><button data-t="faces" class="on">Expressions</button><button data-t="tune">Fine tune</button><button data-t="talk">Talk</button></div>
+  <section id="t-faces"><p class="hint">Click a face to use it here. Drag it to the timeline to add it as the next face.</p><div id="faces" class="grid"></div></section>
+  <section id="t-tune" hidden><h2>Name of this face</h2><input id="name" type="text" maxlength="40" spellcheck="false"><div id="amt"></div><div id="sliders"></div><div class="flex" style="margin-top:14px"><button id="zero">Reset this face</button></div></section>
+  <section id="t-talk" hidden><h2>What should the face say?</h2><textarea id="say" spellcheck="false" placeholder="Type the words here"></textarea>
+    <h2>Voice</h2><div id="vname"></div><div class="flex"><button id="voice">Add voice file</button><button id="sample">Use the sample</button><button id="novoice" hidden>Remove voice</button></div><input type="file" id="vfile" accept="audio/*,video/mp4,video/webm" hidden>
+    <p class="hint" style="margin:12px 0 0">Add a recording up to two minutes long and the mouth speaks it, no typing needed. Typing the same words makes it sharper and adds them to the H3 prompt.</p>
+    <div id="tmsg"></div><h2>Adjust</h2><div id="talkrows"></div><div class="flex" style="margin-top:14px"><button id="notalk" hidden>Remove talking</button></div></section>
+</aside>
+<footer>
+  <div id="bar"><button id="play" class="main">Play</button><span id="clock"></span>
+    <button id="addb">Add face</button><button id="dup">Duplicate</button><button id="del">Delete</button>
+    <span class="grow"></span>
+    <label><input type="checkbox" id="blinks"> Natural blinks</label><label><input type="checkbox" id="sway"> Small head movement</label>
+    <label>Length <select id="len"><option value="124">5 seconds</option><option value="192">8 seconds</option><option value="243">10 seconds</option><option value="362">15 seconds</option></select></label>
+    <label>Frame <select id="asp"><option value="1:1">Square</option><option value="16:9">Wide 16:9</option><option value="9:16">Tall 9:16</option></select></label>
+  </div>
+  <div id="scroll"><div id="line"><svg id="move" preserveAspectRatio="none"></svg><div id="ticks"></div><div id="blks"></div><div id="lane"><canvas id="wave"></canvas><div id="words"></div></div><div id="head"></div></div></div>
+</footer>
+<div id="ghost"></div>
+<div id="export" role="dialog" aria-modal="true" aria-label="Export"><div id="card">
+  <h2>Export for MiniMax H3</h2>
+  <div class="flex">
+    <label class="f">Video size (short side)<select id="size"><option value="384">384, fastest</option><option value="448" selected>448, good for 12 GB</option><option value="576">576</option><option value="768">768</option><option value="1024">1024</option></select></label>
+    <label class="f" style="flex:1">Who is in your picture?<input id="who" type="text" spellcheck="false"></label>
+  </div>
+  <div id="parts" hidden><h2 style="margin-top:16px">Parts</h2><div class="flex"><span id="partbtns" class="flex"></span><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="allparts" checked> Save all parts</label></div><p class="hint" id="partnote" style="margin:8px 0 0"></p></div>
+  <div class="flex" style="margin-top:14px"><button id="vid" class="main">Save video</button><button id="png">Save this frame</button><button id="stop" hidden>Stop</button></div>
+  <div id="prog"><div></div></div><div id="msg"></div>
+  <h2>Prompt to go with it</h2>
+  <div class="flex"><button data-p="plain" class="on">Plain H3</button><button data-p="lora">With Face Motion LoRA</button><span class="grow"></span><button id="copy">Copy prompt</button></div>
+  <textarea id="prompt" spellcheck="false"></textarea>
+  <div class="flex" style="margin-top:12px"><span class="grow"></span><button id="close">Close</button></div>
+</div></div>
+<script src="data.js"></script><script src="engine.js"></script><script src="mp4.js"></script><script src="lipnet.js"></script><script src="lip.js"></script><script src="sample.js"></script><script src="ui.js"></script>
+</body>
+</html>
