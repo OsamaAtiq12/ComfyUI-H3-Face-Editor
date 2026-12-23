@@ -82,7 +82,12 @@ All parts can run in one go. If you are short of memory, keep one Run under abou
 
 ## Plain H3 or the Face Motion LoRA?
 
-Start with plain H3. In my test with the same picture, face and seed, it copied all 8 expressions and the LoRA copied 6, but the LoRA's laugh and its pulled face were livelier. Try the LoRA when you want bigger acting: switch the LoRA node on and set **prompt_for** to *Face Motion LoRA*.
+Start with plain H3. I ran both with the same picture, voice, face and seed:
+
+- **Plain H3** stayed closer to the blue head.
+- **With the LoRA (strength 0.6)** the big, angry faces hit harder: the eyes squeeze shut and the nose wrinkles in a scream. But it also put a frown on a laugh that had none.
+
+So try the LoRA when you want loud, over the top acting. Get `minimax_h3_face_motion_v1.0_ref2va_fro98_384p.safetensors` from [Alissonerdx/Minimax-H3-ComfyUI](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI), put it in `models/loras`, switch the LoRA node on, and set **prompt_for** to *Face Motion LoRA*.
 
 ## If something looks wrong
 
