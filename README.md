@@ -89,12 +89,17 @@ Start with plain H3. I ran both with the same picture, voice, face and seed:
 
 So try the LoRA when you want loud, over the top acting. Get `minimax_h3_face_motion_v1.0_ref2va_fro98_384p.safetensors` from [Alissonerdx/Minimax-H3-ComfyUI](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI), put it in `models/loras`, switch the LoRA node on, and set **prompt_for** to *Face Motion LoRA*.
 
+## Want it faster?
+
+[CodecOPSD](https://github.com/Kiteretsu77/CodecOPSD) is a separate speed-up for H3 with reference videos. I ran one clip with and without it, with the same picture, voice, face and seed. The sampling went from 849 to 344 seconds on my RTX 5070, and every face still came through. The match to the blue head was a little looser. Good for drafts; for the final take I leave it off. It is not part of this workflow, and it has its own licence, so read that first.
+
+Whatever you use, keep the face video the same size as your H3 video.
+
 ## If something looks wrong
 
 - **The lips are off:** check that the words in the Talk tab are exactly the words in the recording.
 - **A face comes too early or too late:** if you moved a face after copying the prompt, copy it again. The prompt describes the whole clip second by second, so it has to match your face video.
 - **Every face comes too early, or the shot is far too close:** the face video and your H3 video must have the same size. The workflow does that for you, so don't resize or crop the face video.
-- **You use a speed tool that skips parts of the reference video:** switch it off here. A head on a black background barely changes, so it throws most of the face away.
 - **It gets very slow:** the clip doesn't fit in your card's memory any more. Pick a smaller size or a shorter clip.
 - **A face is missing in the video:** make it longer or stronger, or move it into a pause.
 - **The character changes:** use a sharper picture, and match the head to it with *Fit to your picture*.
