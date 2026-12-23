@@ -1,4 +1,5 @@
 """H3 Face Editor: act out a face with the mouse, give it a voice, and hand both to MiniMax H3."""
+import utils.session
 import os
 
 from .nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
